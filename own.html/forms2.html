@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Laura Academy Student Registration Form</title>
+    </head>
+    <body>
+        <header>
+        <h1 id="top">Student Registration Form</h1>
+        <!--add semantic meaning -->
+        <p>Greetings Students, Welcome to <strong>Laura Academy</strong> where<em> your journey 
+            to become the best version of yourself begins!.</em><br />
+            Please fill out the registration form below to enroll in our courses.<br />
+            Once Again, thank you for choosing <strong>Laura Academy!</strong> and we are confident
+            that you will have a rewarding learning experience with us.
+        </p>
+        </header>
+        <main>
+        <form action="/submit_registration" method="post">
+            <fieldset>
+                <legend>Personal Details</legend>
+                <!--add labels and text explaining what's required-->
+                <p>Please provide your personal details below:</p>
+                <label for="name">Full Name:</label><br />
+                    <input id="name" type="text" name="name"placeholder="Enter your full name"
+                    required /><br />
+                <label for="email">Email Address:</label><br />
+                    <input id="email" type="email" name="email" required/><br />
+                <label for="contact">Your phone Number:</label><br />
+                    <input id="contact" type="tel" name="phone number" required/><br />
+                <label for="dob">Date of Birth:</label><br />
+                    <input id="dob" type="date" name="dob" required/><br />
+            </fieldset>
+            <fieldset>
+                <legend>About the student</legend>
+                <!--use radio buttons-->
+                <!--Gender-->
+                <label>Gender:</label>
+                <input type="radio" name="gender" value="male" />Male 
+                <input type="radio" name="gender" value="female" />Female 
+                <input type ="radio" name="gender" value="other" />Prefer not to say
+                
+                <!--use checkboxes-->
+                <!--courses-->
+                <p>Select the courses you are interested in:<br />
+                <label>Course: </label>
+                <input type="checkbox" name="courses" value="Html" />HTML 
+                <input type="checkbox" name="courses" value="css" />CSS 
+                <input type="checkbox" name="courses" value="javascript" />JavaScript
+                <input type="checkbox" name="courses" value="python" />Python 
+                </p>
+                <!--use a drop down menu-->
+                <!--Study mode-->
+                <p>Select your preferred study mode 
+                <select name="study mode">
+                    <option value="full-time">Full-time</option>
+                    <option value="part-time">Part-time</option>
+                    <option value="online">Online</option>
+                </select><br />
+                </p>
+                <!--add area for about the student-->
+                <p>We'd like to know more about you, please share a brief introduction:<br />
+                <textarea name="about" rows="4" cols="50" maxlength="500"
+                placeholder="Tell us about yourself..."></textarea>
+                </p>
+                <input type="submit" value="Submit " />
+                
+                <button type="reset">Reset</button>
+            </fieldset>
+        </form>
+        </main>
+        <footer>
+        <p>
+            <em>All information provided will remain confidential.</em><br />
+            Please <a href="mailto:lauraalice9272005@gmail.com">
+                contact us </a>for any inquiries.<br />
+            &copy; 2025 Laura Academy<br />
+            <a href="#top">Back to top</a>
+        </p>
+        </footer>
+        </body>
+        </html>
