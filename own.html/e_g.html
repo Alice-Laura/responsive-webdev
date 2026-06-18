@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://unpkg.com/zdog@1/dist/zdog.dist.min.js"></script>
+  <style>
+    .zdog-canvas {
+      display: block;
+      margin: 0 auto;
+      background: #FDB;
+      cursor: move;
+    }
+  </style>
+</head>
+<body>
+  <canvas class="zdog-canvas" width="240" height="240"></canvas>
+
+  <script>
+    let isSpinning = true;
+
+    let illo = new Zdog.Illustration({
+      element: '.zdog-canvas',
+      zoom: 4,
+      dragRotate: true,
+      onDragStart: function() {
+        isSpinning = false;
+      },
+    });
+
+    // Add shapes
+    new Zdog.Ellipse({
+      addTo: illo,
+      diameter: 20,
+      translate: { z: 10 },
+      stroke: 5,
+      color: '#636',
+    });
+
+    new Zdog.Rect({
+      addTo: illo,
+      width: 20,
+      height: 20,
+      translate: { z: -10 },
+      stroke: 3,
+      color: '#E62',
+      fill: true,
+    });
+
+    function animate() {
+      illo.rotate.y += isSpinning ? 0.03 : 0;
+      illo.updateRenderGraph();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  
+  // Circle
+new Zdog.Ellipse({
+  addTo: illo,
+  diameter: 80,
+  stroke: 20,
+  color: '#636',
+});
+
+// Rectangle
+new Zdog.Rect({
+  addTo: illo,
+  width: 80,
+  height: 60,
+  stroke: 10,
+  color: '#E62',
+  fill: true,
+});
+
+// Rounded Rectangle
+new Zdog.RoundedRect({
+  addTo: illo,
+  width: 60,
+  height: 40,
+  cornerRadius: 10,
+  stroke: 4,
+  color: '#C25',
+  fill: true,
+});
+
+// Polygon
+new Zdog.Polygon({
+  addTo: illo,
+  radius: 40,
+  sides: 5,
+  stroke: 8,
+  color: '#EA0',
+  fill: true,
+});
+
+// Line
+new Zdog.Shape({
+  addTo: illo,
+  path: [
+    { x: -40, y: 0 },
+    { x: 40, y: 0 },
+  ],
+  stroke: 6,
+  color: '#636',
+});
+
+// Bezier Curve
+new Zdog.Shape({
+  addTo: illo,
+  path: [
+    { x: -40, y: -20 },
+    {
+      bezier: [
+        { x: -40, y: 20 },
+        { x: 40, y: 20 },
+        { x: 40, y: -20 },
+      ],
+    },
+  ],
+  stroke: 4,
+  color: '#C25',
+  closed: false,
+});
+</script>
+</body>
+</html>

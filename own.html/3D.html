@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orqio — Welcome Inside</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    body { margin: 0; overflow: hidden; background: #F4F1EA; font-family: 'DM Sans', sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    
+    /* UI Overlay for text that doesn't need to be 3D */
+    #ui-layer {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; /* Let clicks pass through to 3D */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: #2A2A2A;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      color: #2A2A2A;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.5s forwards;
+    }
+
+    .highlight {
+      color: #D94E38;
+      font-style: italic;
+    }
+
+    .sub {
+      font-size: 1.2rem;
+      color: #555;
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.7s forwards;
+    }
+
+    .instruction {
+      position: absolute;
+      bottom: 2rem;
+      font-size: 0.9rem;
+      color: #888;
+      opacity: 0;
+      animation: fadeUp 1s ease 1s forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Loading overlay */
+    #loader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #F4F1EA;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 999;
+      transition: opacity 0.5s;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader">Loading 3D Experience...</div>
+
+  <!-- UI Layer (2D text over 3D) -->
+  <div id="ui-layer">
+    <div class="brand">Orqio</div>
+    <h1 class="headline">Welcome <span class="highlight">inside.</span></h1>
+    <p class="sub">Your membership is confirmed. Spin the card to see your details.</p>
+    <div class="instruction">Drag to rotate • Scroll to zoom</div>
+  </div>
+
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Three.js CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    // --- Scene Setup ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#F4F1EA'); // Match paper tone
+    scene.fog = new THREE.Fog('#F4F1EA', 10, 50);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // --- Lighting (Warm & Human) ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffaa88, 1.5); // Warm sun
+    dirLight.position.set(5, 10, 7);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0xffe0cc, 0.5);
+    fillLight.position.set(-5, 0, -5);
+    scene.add(fillLight);
+
+    // --- The 3D Object: A "Card" with texture ---
+    // We'll create a box that looks like a thick card
+    const geometry = new RoundedBoxGeometry(3, 4.5, 0.2, 16, 0.1);
+    
+    // Material: Soft matte finish
+    const material = new THREE.MeshStandardMaterial({ 
+      color: 0xffffff,
+      roughness: 0.4,
+      metalness: 0.1,
+      side: THREE.DoubleSide
+    });
+
+    const card = new THREE.Mesh(geometry, material);
+    card.castShadow = true;
+    card.receiveShadow = true;
+    scene.add(card);
+
+    // Add a "holographic" or "glowing" edge effect
+    const edgeGeo = new THREE.EdgesGeometry(geometry);
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xD94E38, linewidth: 2 });
+    const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+    card.add(edges);
+
+    // Add floating particles around the card
+    const particlesGeo = new THREE.BufferGeometry();
+    const particlesCount = 100;
+    const posArray = new Float32Array(particlesCount * 3);
+    
+    for(let i = 0; i < particlesCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 12;
+    }
+    
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.05,
+      color: 0xD94E38,
+      transparent: true,
+      opacity: 0.6
+    });
+    const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particlesMesh);
+
+    // --- Controls ---
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.enableZoom = true;
+    controls.maxPolarAngle = Math.PI / 2 - 0.1; // Don't go below ground
+    controls.minDistance = 4;
+    controls.maxDistance = 12;
+
+    // --- Animation Loop ---
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    document.addEventListener('mousemove', (event) => {
+      mouseX = (event.clientX - window.innerWidth / 2) * 0.001;
+      mouseY = (event.clientY - window.innerHeight / 2) * 0.001;
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      // Gentle floating animation
+      card.position.y = Math.sin(elapsedTime * 0.5) * 0.1;
+      particlesMesh.rotation.y = elapsedTime * 0.05;
+
+      // Smooth rotation based on mouse
+      targetX = mouseX * 2;
+      targetY = mouseY * 2;
+      
+      card.rotation.y += 0.05 * (targetX - card.rotation.y);
+      card.rotation.x += 0.05 * (targetY - card.rotation.x);
+
+      // Parallax effect on particles
+      particlesMesh.position.x += (mouseX * 2 - particlesMesh.position.x) * 0.05;
+      particlesMesh.position.y += (mouseY * 2 - particlesMesh.position.y) * 0.05;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // --- Resize Handler ---
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Hide loader
+    setTimeout(() => {
+      document.getElementById('loader').style.opacity = '0';
+      setTimeout(() => document.getElementById('loader').remove(), 500);
+      animate();
+    }, 500);
+
+  </script>
+</body>
+</html>
