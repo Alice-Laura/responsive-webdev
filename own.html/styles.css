@@ -1,0 +1,23 @@
+body{
+    margin: 20px;
+    padding: 1opx;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+   
+}
+h1{
+    color:#030050;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.2 em;
+    text-shadow: -1px -1px #030050;
+    
+}
+.text{
+    border: 1px solid #665544;
+    background-color: #efefef;
+    padding: 10px;
+    font-style: italic;
+    letter-spacing: 0.1em;
+     text-align: center;
+}
